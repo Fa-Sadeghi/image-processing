@@ -1,0 +1,54 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+*.egg-info/
+dist/
+build/
+
+# مدل‌ها - خیلی بزرگ هستن، نباید توی Git باشن
+*.h5
+*.weights.h5
+*.pt
+*.pth
+*.onnx
+*.pb
+*.pkl
+*.joblib
+
+# خروجی‌ها
+wound_analysis_output*/
+output/
+outputs/
+results/
+
+# تصاویر (به جز نمونه‌ها)
+*.jpg
+*.jpeg
+*.png
+*.gif
+*.bmp
+!example*.png
+!example*.jpg
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# سیستم عامل
+.DS_Store
+Thumbs.db
+*.log
+
+# تست
+test_output/
+temp/
+tmp/
