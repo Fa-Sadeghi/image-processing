@@ -1,12 +1,12 @@
 """
-🏥 سیستم تحلیل زخم - Wound Analysis System
+🏥 Wound Analysis System - Fixed Image Saving
 ==============================================
-نسخه: 1.0.2 - با کامنت‌های فارسی
+Version: 1.0.2 - Fixed Image Saving Issue
 """
 
-# ═══════════════════════════════════════════════════════════════════════════════
-# 📦 قسمت 1: کتابخانه‌ها (IMPORTS)
-# ═══════════════════════════════════════════════════════════════════════════════
+# ═══════════════════════════════════════════════════════════════════════════
+# 📦 IMPORTS
+# ═══════════════════════════════════════════════════════════════════════════
 
 import os
 import sys
@@ -39,55 +39,61 @@ import matplotlib.pyplot as plt
 import matplotlib.patches as mpatches
 
 
-# ═══════════════════════════════════════════════════════════════════════════════
-# ⚙️ قسمت 2: تنظیمات (CONFIG)
-# ═══════════════════════════════════════════════════════════════════════════════
-
+# ═══════════════════════════════════════════════════════════════════════════
+# ⚙️ CONFIG - مسیرهای اصلاح شده
+# ═══════════════════════════════════════════════════════════════════════════
 class Config:
     """تنظیمات سیستم - 🏆 بهینه‌شده با Optuna (IoU: 0.5990)"""
     
-    # 📁 مسیرهای پروژه - تبدیل شده به نسبی
+    # 📁 مسیر پایه پروژه (همان جایی که wound_analysis.py قرار دارد)
     BASE_DIR = Path(__file__).parent.absolute()
-    MODELS_DIR = BASE_DIR / "models"
     
-    BINARY_MODEL_PATH = str(MODELS_DIR / "model_weights_final.weights.h5")
-    YOLO_SQUARE_MODEL = str(MODELS_DIR / "square_detector_yolo_obb.pt")
-    WOUND_MODEL_PATH = str(MODELS_DIR / "wound_detector_final.pth")
-    NECROSIS_MODEL_PATH = str(MODELS_DIR / "necrosis_slough_detector_final.pth")
-    BONE_MODEL_PATH = str(MODELS_DIR / "bone_detector_final.pth")
+    # 📦 مسیر مدل‌ها
+    BINARY_MODEL_PATH = r"C:\Users\safar\Dropbox\PC\Desktop\img prossing python\FABESKO\masular5model\secend model\models\model_weights_final.weights.h5"
+    YOLO_SQUARE_MODEL = r"C:\Users\safar\Dropbox\PC\Desktop\img prossing python\FABESKO\masular5model\secend model\models\square_detector_yolo_obb.pt"
+    WOUND_MODEL_PATH = r"C:\Users\safar\Dropbox\PC\Desktop\img prossing python\FABESKO\masular5model\secend model\models\wound_detector_final (1).pth"
+    NECROSIS_MODEL_PATH = r"C:\Users\safar\Dropbox\PC\Desktop\img prossing python\FABESKO\masular5model\secend model\models\necrosis_slough_detector_final.pth"
+    BONE_MODEL_PATH = r"C:\Users\safar\Dropbox\PC\Desktop\img prossing python\FABESKO\masular5model\secend model\models\bone_detector_final.pth"
     
-    BASE_OUTPUT_DIR = str(BASE_DIR / "wound_analysis_output")
+    # 📁 پوشه خروجی (در کنار wound_analysis.py)
+    BASE_OUTPUT_DIR = str(BASE_DIR / "wound_analysis_output2")
     
     # 📐 مربع مرجع
     REFERENCE_SQUARE_MM2 = 100
     
+    # ═══════════════════════════════════════════════════════════════════════
+    # 🏆 OPTIMIZED PARAMETERS - Optuna Best IoU: 0.5990
+    # ═══════════════════════════════════════════════════════════════════════
+    
     # 🖼️ سایز تصاویر
     BINARY_IMG_SIZE = 224
-    SEGMENT_IMG_SIZE = 320
+    SEGMENT_IMG_SIZE = 320  # 🏆 بهینه‌شده (قبلاً: 256)
     
-    # 🎛️ آستانه‌ها - Sliding Window
-    SW_WOUND_THRESHOLD = 0.45
-    SW_SLOUGH_THRESHOLD = 0.45
-    SW_NECROSIS_THRESHOLD = 0.2
-    SW_BONE_THRESHOLD = 0.5
+    # 🎛️ Thresholds - Sliding Window
+    SW_WOUND_THRESHOLD = 0.45      # 🏆 بهینه‌شده (قبلاً: 0.65)
+    SW_SLOUGH_THRESHOLD = 0.45     # 🏆 بهینه‌شده (قبلاً: 0.5)
+    SW_NECROSIS_THRESHOLD = 0.2    # 🏆 بهینه‌شده (قبلاً: 0.5)
+    SW_BONE_THRESHOLD = 0.5        # 🏆 بهینه‌شده (قبلاً: 0.1)
     
-    # 🎛️ آستانه‌ها - Full Image
-    FULL_WOUND_THRESHOLD = 0.45
-    FULL_SLOUGH_THRESHOLD = 0.45
-    FULL_NECROSIS_THRESHOLD = 0.2
-    FULL_BONE_THRESHOLD = 0.5
+    # 🎛️ Thresholds - Full Image
+    FULL_WOUND_THRESHOLD = 0.45    # 🏆 بهینه‌شده (قبلاً: 0.7)
+    FULL_SLOUGH_THRESHOLD = 0.45   # 🏆 بهینه‌شده (قبلاً: 0.5)
+    FULL_NECROSIS_THRESHOLD = 0.2  # 🏆 بهینه‌شده (قبلاً: 0.5)
+    FULL_BONE_THRESHOLD = 0.5      # 🏆 بهینه‌شده (قبلاً: 0.15)
     
     # 🪟 Sliding Window
-    WINDOW_SIZE = 320
-    OVERLAP = 96
+    WINDOW_SIZE = 320              # 🏆 بهینه‌شده (قبلاً: 256)
+    OVERLAP = 96                   # 🏆 بهینه‌شده (قبلاً: 128)
     MIN_WINDOW_SIZE = 256
     
     # 🔀 Ensemble
     USE_ENSEMBLE = True
     
     # 📐 YOLO
-    YOLO_CONF = 0.15
-    MATCH_THRESHOLD = 0.4
+    YOLO_CONF = 0.15               # 🏆 بهینه‌شده (قبلاً: 0.25)
+    MATCH_THRESHOLD = 0.4          # 🏆 بهینه‌شده (قبلاً: 0.3)
+    
+    # ═══════════════════════════════════════════════════════════════════════
     
     # 🎨 رنگ‌ها (BGR)
     COLORS = {
@@ -98,6 +104,7 @@ class Config:
         'square': (255, 0, 0),
     }
     
+    # 🎨 رنگ تراپی‌ها
     THERAPY_COLORS = [
         '#e41a1c', '#377eb8', '#4daf4a', '#984ea3', '#ff7f00',
         '#ffff33', '#a65628', '#f781bf', '#999999', '#66c2a5'
@@ -106,12 +113,11 @@ class Config:
     DEVICE = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
 
 
-# ═══════════════════════════════════════════════════════════════════════════════
-# 🔧 قسمت 3: توابع کمکی (UTILS)
-# ═══════════════════════════════════════════════════════════════════════════════
+# ═══════════════════════════════════════════════════════════════════════════
+# 🔧 UTILITIES - با لاگ
+# ═══════════════════════════════════════════════════════════════════════════
 
 def safe_torch_load(path: str, device: torch.device):
-    """بارگذاری امن مدل PyTorch"""
     return torch.load(path, map_location=device, weights_only=False)
 
 
@@ -127,13 +133,18 @@ def ensure_dir(path) -> str:
 def save_image_safe(image: np.ndarray, path: str) -> bool:
     """ذخیره امن تصویر با چک کردن موفقیت"""
     try:
+        # اطمینان از وجود پوشه
         parent_dir = Path(path).parent
         ensure_dir(parent_dir)
         
+        # تبدیل Path به string
         path_str = str(Path(path).absolute())
+        
+        # ذخیره
         success = cv2.imwrite(path_str, image)
         
         if success:
+            # چک کردن وجود فایل
             if os.path.exists(path_str):
                 file_size = os.path.getsize(path_str)
                 print(f"✅ Image saved: {path_str} ({file_size} bytes)")
@@ -150,12 +161,11 @@ def save_image_safe(image: np.ndarray, path: str) -> bool:
         return False
 
 
-# ═══════════════════════════════════════════════════════════════════════════════
-# 📄 قسمت 4: مدیریت تاریخچه بیمار (PATIENT HISTORY MANAGER)
-# ═══════════════════════════════════════════════════════════════════════════════
+# ═══════════════════════════════════════════════════════════════════════════
+# 📄 PATIENT HISTORY MANAGER
+# ═══════════════════════════════════════════════════════════════════════════
 
 class PatientHistoryManager:
-    """مدیریت تاریخچه و پیشرفت درمان بیماران"""
     
     def __init__(self, base_dir: str):
         self.history_dir = Path(base_dir) / "history"
@@ -165,7 +175,6 @@ class PatientHistoryManager:
         return self.history_dir / f"{patient_id}_history.json"
     
     def load_history(self, patient_id: str) -> Dict:
-        """بارگذاری تاریخچه بیمار"""
         file_path = self._get_history_file(patient_id)
         if not file_path.exists():
             return {"patient_id": patient_id, "entries": []}
@@ -180,7 +189,6 @@ class PatientHistoryManager:
     
     def save_entry(self, patient_id: str, therapy_id: str, session: int, 
                    areas: Dict, image_path: str, pixels_per_mm2: float) -> Dict:
-        """ذخیره یک رکورد جدید"""
         history = self.load_history(patient_id)
         
         new_entry = {
@@ -220,30 +228,23 @@ class PatientHistoryManager:
         print(f"💾 History saved: {file_path}")
     
     def get_therapy_sessions(self, patient_id: str, therapy_id: str) -> List[Dict]:
-        """دریافت تمام جلسات یک درمان"""
         history = self.load_history(patient_id)
         sessions = [e for e in history.get('entries', []) if e.get('therapy_id') == therapy_id]
         sessions.sort(key=lambda x: x.get('session', 0))
         return sessions
     
     def get_all_entries_sorted(self, patient_id: str) -> List[Dict]:
-        """دریافت تمام رکوردها به ترتیب"""
         history = self.load_history(patient_id)
         entries = history.get('entries', [])
         entries.sort(key=lambda x: x.get('entry_index', 0))
         return entries
 
 
-# ═══════════════════════════════════════════════════════════════════════════════
-# 🧠 قسمت 5: مدل‌های یادگیری عمیق (MODELS)
-# ═══════════════════════════════════════════════════════════════════════════════
-
-# ───────────────────────────────────────────────────────────────────────────────
-# 🔴 مدل 1: تشخیص باینری زخم (Binary Wound Detector)
-# ───────────────────────────────────────────────────────────────────────────────
+# ═══════════════════════════════════════════════════════════════════════════
+# 🔴 BINARY WOUND DETECTOR
+# ═══════════════════════════════════════════════════════════════════════════
 
 class BinaryWoundDetector:
-    """تشخیص وجود زخم در تصویر با MobileNetV2"""
     
     def __init__(self):
         base_model = MobileNetV2(
@@ -271,7 +272,6 @@ class BinaryWoundDetector:
         self.model.load_weights(Config.BINARY_MODEL_PATH)
     
     def predict(self, image: np.ndarray) -> Tuple[bool, float]:
-        """پیش‌بینی وجود زخم"""
         img = cv2.resize(image, (Config.BINARY_IMG_SIZE, Config.BINARY_IMG_SIZE))
         img = np.expand_dims(img.astype('float32') / 255.0, axis=0)
         score = self.model.predict(img, verbose=0)[0][0]
@@ -279,19 +279,17 @@ class BinaryWoundDetector:
         return is_wound, float((score if is_wound else 1 - score) * 100)
 
 
-# ───────────────────────────────────────────────────────────────────────────────
-# 📐 مدل 2: تشخیص مربع مرجع (Square Detector)
-# ───────────────────────────────────────────────────────────────────────────────
+# ═══════════════════════════════════════════════════════════════════════════
+# 📐 SQUARE DETECTOR
+# ═══════════════════════════════════════════════════════════════════════════
 
 class QuadrilateralDetector:
-    """تشخیص چهارضلعی‌ها با Computer Vision کلاسیک"""
     
     def __init__(self):
         self.min_area = 500
         self.max_area = 500000
     
     def detect_all_quads(self, image: np.ndarray) -> List[Dict]:
-        """تشخیص تمام چهارضلعی‌های موجود در تصویر"""
         gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY) if len(image.shape) == 3 else image
         blurred = cv2.GaussianBlur(gray, (5, 5), 0)
         edged = cv2.Canny(blurred, 50, 150)
@@ -344,7 +342,6 @@ class QuadrilateralDetector:
         return quads
     
     def _order_points(self, pts: np.ndarray) -> np.ndarray:
-        """مرتب‌سازی گوشه‌ها"""
         pts = np.array(pts, dtype=np.float32)
         rect = np.zeros((4, 2), dtype="float32")
         s = pts.sum(axis=1)
@@ -357,7 +354,6 @@ class QuadrilateralDetector:
 
 
 class YOLOSquareDetector:
-    """تشخیص مربع با ترکیب YOLO و Computer Vision"""
     
     def __init__(self):
         self.device = Config.DEVICE
@@ -365,7 +361,6 @@ class YOLOSquareDetector:
         self.cv_detector = QuadrilateralDetector()
     
     def _calculate_similarity(self, corners1: np.ndarray, corners2: np.ndarray) -> float:
-        """محاسبه شباهت دو مربع"""
         center1 = corners1.mean(axis=0)
         center2 = corners2.mean(axis=0)
         distance = np.linalg.norm(center1 - center2)
@@ -376,7 +371,6 @@ class YOLOSquareDetector:
         return distance_score * 0.5 + area_ratio * 0.5
     
     def detect(self, image: np.ndarray) -> Tuple[Optional[np.ndarray], float]:
-        """تشخیص مربع مرجع و محاسبه pixels_per_mm2"""
         cv_quads = self.cv_detector.detect_all_quads(image)
         results = self.yolo_model.predict(
             source=image, conf=Config.YOLO_CONF, 
@@ -411,12 +405,11 @@ class YOLOSquareDetector:
         return corners.astype(np.int32), pixels_per_mm2
 
 
-# ───────────────────────────────────────────────────────────────────────────────
-# 🧠 مدل 3: سگمنتیشن ترکیبی (Hybrid Ensemble Segmentation)
-# ───────────────────────────────────────────────────────────────────────────────
+# ═══════════════════════════════════════════════════════════════════════════
+# 🧠 HYBRID ENSEMBLE SEGMENTATION
+# ═══════════════════════════════════════════════════════════════════════════
 
 class HybridEnsembleSegmentation:
-    """سگمنتیشن چندکلاسه با روش Ensemble"""
     
     def __init__(self):
         self.device = Config.DEVICE
@@ -425,7 +418,6 @@ class HybridEnsembleSegmentation:
         self.bone_model = self._load_model(Config.BONE_MODEL_PATH)
     
     def _load_model(self, path: str):
-        """بارگذاری مدل سگمنتیشن"""
         ckpt = safe_torch_load(path, self.device)
         model = smp.UnetPlusPlus(
             encoder_name=ckpt['encoder'],
@@ -440,7 +432,6 @@ class HybridEnsembleSegmentation:
         return model
     
     def _get_windows(self, h: int, w: int) -> List[Tuple[int, int, int, int]]:
-        """محاسبه پنجره‌های sliding window"""
         if h <= Config.MIN_WINDOW_SIZE or w <= Config.MIN_WINDOW_SIZE:
             return [(0, 0, h, w)]
         
@@ -457,7 +448,6 @@ class HybridEnsembleSegmentation:
         return windows
     
     def _predict_window(self, window: np.ndarray) -> Dict[str, np.ndarray]:
-        """پیش‌بینی یک پنجره"""
         h_orig, w_orig = window.shape[:2]
         
         img = cv2.resize(window, (Config.SEGMENT_IMG_SIZE, Config.SEGMENT_IMG_SIZE))
@@ -480,7 +470,6 @@ class HybridEnsembleSegmentation:
         }
     
     def _predict_sliding_window(self, image: np.ndarray) -> np.ndarray:
-        """پیش‌بینی با Sliding Window"""
         h, w = image.shape[:2]
         
         prob_maps = {k: np.zeros((h, w), dtype=np.float32) 
@@ -510,7 +499,6 @@ class HybridEnsembleSegmentation:
         return mask
     
     def _predict_full(self, image: np.ndarray) -> np.ndarray:
-        """پیش‌بینی تصویر کامل"""
         h, w = image.shape[:2]
         
         img = cv2.resize(image, (Config.SEGMENT_IMG_SIZE, Config.SEGMENT_IMG_SIZE))
@@ -538,7 +526,6 @@ class HybridEnsembleSegmentation:
         return mask
     
     def predict(self, image: np.ndarray) -> np.ndarray:
-        """پیش‌بینی نهایی با Ensemble"""
         if not Config.USE_ENSEMBLE:
             return self._predict_sliding_window(image)
         
@@ -553,16 +540,14 @@ class HybridEnsembleSegmentation:
         return final_mask
 
 
-# ═══════════════════════════════════════════════════════════════════════════════
-# 📊 قسمت 6: تولید نمودارها (CHART GENERATOR)
-# ═══════════════════════════════════════════════════════════════════════════════
+# ═══════════════════════════════════════════════════════════════════════════
+# 📊 CHART GENERATOR
+# ═══════════════════════════════════════════════════════════════════════════
 
 class ChartGenerator:
-    """تولید نمودارهای پیشرفت درمان"""
     
     @staticmethod
     def _get_area_value(entry: Dict, area_name: str) -> float:
-        """استخراج مقدار مساحت از رکورد"""
         areas = entry.get('areas', {})
         key_with_suffix = f'{area_name}_mm2'
         if key_with_suffix in areas:
@@ -577,7 +562,6 @@ class ChartGenerator:
     
     @staticmethod
     def _get_total_area(entry: Dict) -> float:
-        """استخراج مساحت کل"""
         areas = entry.get('areas', {})
         if 'total_mm2' in areas:
             return float(areas['total_mm2'])
@@ -594,7 +578,6 @@ class ChartGenerator:
     @staticmethod
     def create_therapy_chart(sessions: List[Dict], patient_id: str, 
                             therapy_id: str, save_path: str) -> bool:
-        """ایجاد نمودار پیشرفت یک درمان"""
         if len(sessions) < 2:
             return False
         
@@ -607,15 +590,15 @@ class ChartGenerator:
             
             fig, axes = plt.subplots(2, 2, figsize=(14, 10))
             fig.suptitle(
-                f'پیشرفت درمان\nبیمار: {patient_id} | درمان: {therapy_id}', 
+                f'Therapy Progress\nPatient: {patient_id} | Therapy: {therapy_id}', 
                 fontsize=14, fontweight='bold'
             )
             
             charts = [
-                (axes[0, 0], wound, 'بافت گرانولاسیون', '#2ecc71'),
+                (axes[0, 0], wound, 'Granulation Tissue', '#2ecc71'),
                 (axes[0, 1], slough, 'Slough', '#f1c40f'),
-                (axes[1, 0], necrosis, 'نکروز', '#9b59b6'),
-                (axes[1, 1], bone, 'استخوان', '#95a5a6'),
+                (axes[1, 0], necrosis, 'Necrosis', '#9b59b6'),
+                (axes[1, 1], bone, 'Exposed Bone', '#95a5a6'),
             ]
             
             for ax, data, title, color in charts:
@@ -623,8 +606,8 @@ class ChartGenerator:
                        markersize=10, markerfacecolor='white', markeredgewidth=2)
                 ax.fill_between(session_nums, data, alpha=0.3, color=color)
                 ax.set_title(title, fontsize=12, fontweight='bold')
-                ax.set_xlabel('شماره جلسه', fontsize=10)
-                ax.set_ylabel('مساحت (mm²)', fontsize=10)
+                ax.set_xlabel('Session Number', fontsize=10)
+                ax.set_ylabel('Area (mm²)', fontsize=10)
                 ax.grid(True, alpha=0.3, linestyle='--')
                 ax.set_xticks(session_nums)
                 
@@ -660,7 +643,6 @@ class ChartGenerator:
     @staticmethod
     def create_overall_chart(entries: List[Dict], patient_id: str, 
                             save_path: str) -> bool:
-        """ایجاد نمودار پیشرفت کلی"""
         if len(entries) < 2:
             return False
         
@@ -699,14 +681,14 @@ class ChartGenerator:
                 mpatches.Patch(color=color_map[tid], label=tid) 
                 for tid in therapy_ids
             ]
-            ax.legend(handles=legend_patches, loc='upper right', title='درمان‌ها',
+            ax.legend(handles=legend_patches, loc='upper right', title='Therapies',
                      fontsize=10, title_fontsize=11)
             
-            ax.set_xlabel('ورودی (درمان-جلسه)', fontsize=11)
-            ax.set_ylabel('مساحت کل زخم (mm²)', fontsize=11)
+            ax.set_xlabel('Entry (Therapy-Session)', fontsize=11)
+            ax.set_ylabel('Total Wound Area (mm²)', fontsize=11)
             ax.set_title(
-                f'پیشرفت کلی زخم - بیمار: {patient_id}\n'
-                f'تمام درمان‌ها', 
+                f'Overall Wound Progress - Patient: {patient_id}\n'
+                f'All Therapies Combined', 
                 fontsize=13, fontweight='bold'
             )
             ax.grid(True, alpha=0.3, linestyle='--')
@@ -715,7 +697,7 @@ class ChartGenerator:
                 overall_change = ((total_areas[-1] - total_areas[0]) / total_areas[0]) * 100
                 symbol = '↓' if overall_change < 0 else '↑'
                 color_text = '#27ae60' if overall_change < 0 else '#e74c3c'
-                ax.text(0.02, 0.98, f'کلی: {symbol} {abs(overall_change):.1f}%', 
+                ax.text(0.02, 0.98, f'Overall: {symbol} {abs(overall_change):.1f}%', 
                        transform=ax.transAxes, fontsize=14, color=color_text,
                        fontweight='bold', va='top', ha='left',
                        bbox=dict(boxstyle='round,pad=0.5', facecolor='white', 
@@ -737,22 +719,19 @@ class ChartGenerator:
             return False
 
 
-# ═══════════════════════════════════════════════════════════════════════════════
-# 🎨 قسمت 7: نمایش نتایج (RESULT VISUALIZER)
-# ═══════════════════════════════════════════════════════════════════════════════
+# ═══════════════════════════════════════════════════════════════════════════
+# 🎨 RESULT VISUALIZER
+# ═══════════════════════════════════════════════════════════════════════════
 
 class ResultVisualizer:
-    """رسم نتایج تحلیل روی تصویر"""
     
     @staticmethod
     def draw_result(image: np.ndarray, mask: np.ndarray, 
                     square_contour: Optional[np.ndarray],
                     areas: Dict, patient_id: str, 
                     therapy_id: str, session: int) -> np.ndarray:
-        """رسم نتیجه نهایی با ماسک و اطلاعات"""
         result = image.copy()
         
-        # رسم مربع مرجع
         if square_contour is not None:
             cv2.drawContours(result, [square_contour], -1, Config.COLORS['square'], 2)
             M = cv2.moments(square_contour)
@@ -762,7 +741,6 @@ class ResultVisualizer:
                 cv2.putText(result, "Ref 100mm2", (cx - 45, cy), 
                            cv2.FONT_HERSHEY_SIMPLEX, 0.5, (255, 255, 255), 2)
         
-        # رسم contour‌های هر کلاس
         for class_id, name in [(1, 'wound'), (2, 'slough'), (3, 'necrosis'), (4, 'bone')]:
             binary = (mask == class_id).astype(np.uint8) * 255
             contours, _ = cv2.findContours(binary, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
@@ -770,7 +748,6 @@ class ResultVisualizer:
                 if cv2.contourArea(cnt) >= 100:
                     cv2.drawContours(result, [cnt], -1, Config.COLORS[name], 3)
         
-        # پنل اطلاعات
         h, w = result.shape[:2]
         overlay = result.copy()
         panel_height = 130
@@ -804,15 +781,14 @@ class ResultVisualizer:
         return result
 
 
-# ═══════════════════════════════════════════════════════════════════════════════
-# 🏥 قسمت 8: سیستم اصلی تحلیل زخم (MAIN SYSTEM)
-# ═══════════════════════════════════════════════════════════════════════════════
+# ═══════════════════════════════════════════════════════════════════════════
+# 🏥 MAIN WOUND ANALYSIS SYSTEM
+# ═══════════════════════════════════════════════════════════════════════════
 
 class WoundAnalysisSystem:
-    """سیستم کامل تحلیل زخم"""
     
     def __init__(self):
-        # مسیرهای خروجی
+        # مسیرهای مطلق
         self.base_output = Path(Config.BASE_OUTPUT_DIR).absolute()
         self.patients_dir = self.base_output / "patients"
         self.charts_dir = self.base_output / "charts"
@@ -834,7 +810,6 @@ class WoundAnalysisSystem:
         print("✅ All models loaded successfully!\n")
     
     def _validate_input(self, data: Dict) -> Tuple[bool, str]:
-        """اعتبارسنجی ورودی"""
         required_fields = ['id', 'image', 'therapy', 'therapy_session']
         
         for field in required_fields:
@@ -853,7 +828,6 @@ class WoundAnalysisSystem:
         return True, ""
     
     def _calculate_areas(self, mask: np.ndarray, pixels_per_mm2: float) -> Dict:
-        """محاسبه مساحت‌ها"""
         ppm = pixels_per_mm2 if pixels_per_mm2 > 0 else 100
         areas = {}
         total = 0
@@ -868,13 +842,12 @@ class WoundAnalysisSystem:
         return areas
     
     def analyze(self, json_input: str) -> Dict:
-        """تحلیل کامل زخم"""
         try:
             print("\n" + "="*70)
             print("🔬 Starting wound analysis...")
             print("="*70)
             
-            # خواندن JSON
+            # 1️⃣ خواندن JSON
             if os.path.exists(json_input):
                 with open(json_input, 'r', encoding='utf-8') as f:
                     data = json.load(f)
@@ -883,7 +856,7 @@ class WoundAnalysisSystem:
                 data = json.loads(json_input)
                 print("✅ JSON string parsed")
             
-            # اعتبارسنجی
+            # 2️⃣ اعتبارسنجی
             is_valid, error_msg = self._validate_input(data)
             if not is_valid:
                 return {
@@ -899,7 +872,7 @@ class WoundAnalysisSystem:
             
             print(f"📋 Patient: {patient_id}, Therapy: {therapy_id}, Session: {session}")
             
-            # بررسی فایل
+            # 3️⃣ بررسی فایل
             if not os.path.exists(image_path):
                 return {
                     "code": 400,
@@ -918,7 +891,7 @@ class WoundAnalysisSystem:
             print(f"✅ Image loaded: {image.shape}")
             image_rgb = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
             
-            # تشخیص باینری
+            # 4️⃣ تشخیص باینری
             print("🔍 Binary wound detection...")
             is_wound, confidence = self.binary_detector.predict(image_rgb)
             
@@ -931,7 +904,7 @@ class WoundAnalysisSystem:
             
             print(f"✅ Wound detected (confidence: {confidence:.2f}%)")
             
-            # تشخیص مربع مرجع
+            # 5️⃣ تشخیص مربع مرجع
             print("📐 Detecting reference square...")
             square_contour, pixels_per_mm2 = self.square_detector.detect(image_rgb)
             
@@ -942,23 +915,23 @@ class WoundAnalysisSystem:
             else:
                 print("⚠️ Reference square not found, using default calibration")
             
-            # سگمنتیشن
+            # 6️⃣ سگمنتیشن
             print("🧠 Running segmentation...")
             mask = self.segmentation.predict(image_rgb)
             print("✅ Segmentation complete")
             
-            # محاسبه مساحت
+            # 7️⃣ محاسبه مساحت
             areas = self._calculate_areas(mask, pixels_per_mm2)
             print(f"📏 Total wound area: {areas['total']['mm2']:.2f} mm²")
             
-            # رسم نتیجه
+            # 8️⃣ رسم نتیجه
             print("🎨 Drawing results...")
             result_image = ResultVisualizer.draw_result(
                 image_rgb, mask, square_contour, areas, 
                 patient_id, therapy_id, session
             )
             
-            # ذخیره تصویر
+            # 9️⃣ ذخیره تصویر با مسیر مطلق
             patient_folder = self.patients_dir / patient_id / therapy_id
             ensure_dir(patient_folder)
             
@@ -969,8 +942,10 @@ class WoundAnalysisSystem:
             
             print(f"💾 Saving result image to: {result_path_str}")
             
+            # تبدیل RGB به BGR برای OpenCV
             result_image_bgr = cv2.cvtColor(result_image, cv2.COLOR_RGB2BGR)
             
+            # ذخیره با چک کردن موفقیت
             if not save_image_safe(result_image_bgr, result_path_str):
                 return {
                     "code": 400,
@@ -978,17 +953,18 @@ class WoundAnalysisSystem:
                     "error_message": f"Failed to save output image to: {result_path_str}"
                 }
             
-            # ذخیره تاریخچه
+            # 🔟 ذخیره تاریخچه
             print("💾 Saving history...")
             self.history_manager.save_entry(
                 patient_id, therapy_id, session, areas, 
                 result_path_str, pixels_per_mm2
             )
             
-            # تولید نمودارها
+            # 1️⃣1️⃣ تولید نمودارها
             therapy_chart_path = None
             overall_chart_path = None
             
+            # نمودار تراپی
             therapy_sessions = self.history_manager.get_therapy_sessions(patient_id, therapy_id)
             if len(therapy_sessions) >= 2:
                 print(f"📊 Creating therapy chart ({len(therapy_sessions)} sessions)...")
@@ -999,6 +975,7 @@ class WoundAnalysisSystem:
                 ):
                     therapy_chart_path = str(therapy_chart_full_path.absolute())
             
+            # نمودار کلی (فقط اگر بیش از یک تراپی)
             all_entries = self.history_manager.get_all_entries_sorted(patient_id)
             unique_therapies = set(e.get('therapy_id') for e in all_entries)
             
@@ -1011,7 +988,7 @@ class WoundAnalysisSystem:
                 ):
                     overall_chart_path = str(overall_chart_full_path.absolute())
             
-            # توضیحات
+            # 1️⃣2️⃣ توضیحات
             description = (
                 f"Wound analysis completed for Patient {patient_id}, "
                 f"Therapy {therapy_id}, Session {session}. "
@@ -1022,7 +999,7 @@ class WoundAnalysisSystem:
                 f"Bone: {areas['bone']['mm2']:.2f} mm²."
             )
             
-            # خروجی
+            # 1️⃣3️⃣ خروجی
             result = {
                 "code": 200,
                 "output_image_path": result_path_str,
@@ -1068,9 +1045,9 @@ class WoundAnalysisSystem:
             }
 
 
-# ═══════════════════════════════════════════════════════════════════════════════
-# 🚀 قسمت 9: API اصلی (MAIN API)
-# ═══════════════════════════════════════════════════════════════════════════════
+# ═══════════════════════════════════════════════════════════════════════════
+# 🚀 MAIN FUNCTION - PUBLIC API
+# ═══════════════════════════════════════════════════════════════════════════
 
 _system_instance = None
 
@@ -1093,16 +1070,16 @@ def analyze_wound(json_input: str) -> Dict:
     return _system_instance.analyze(json_input)
 
 
-# ═══════════════════════════════════════════════════════════════════════════════
-# 🧪 قسمت 10: تست (برای اجرای مستقیم فایل)
-# ═══════════════════════════════════════════════════════════════════════════════
+# ═══════════════════════════════════════════════════════════════════════════
+# 🧪 TEST
+# ═══════════════════════════════════════════════════════════════════════════
 
 if __name__ == "__main__":
     print("\n" + "="*70)
     print("🧪 TESTING WOUND ANALYSIS SYSTEM")
     print("="*70 + "\n")
     
+    # نمایش مسیرهای مهم
     print(f"📂 Base directory: {Config.BASE_DIR}")
     print(f"📂 Output directory: {Config.BASE_OUTPUT_DIR}")
     print(f"📂 Models directory: {Config.MODELS_DIR}")
-    print("\n⚠️  برای تست، از فایل main.py استفاده کنید")
