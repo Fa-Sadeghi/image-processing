@@ -6,7 +6,7 @@
 
 import json 
 from pathlib import Path
-from full import analyze_wound
+from wound_analysis import analyze_wound
 import time
 import numpy as np
 
