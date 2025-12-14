@@ -96,7 +96,7 @@ else:
 ### فرمت JSON ورودی
 ```json
 {
-  "id": "P001",
+  
   "image": "path/to/image.jpg",
   "therapy": "T1",
   "therapy_session": 1
