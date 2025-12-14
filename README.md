@@ -76,7 +76,7 @@ import json
 
 # ساخت JSON ورودی
 input_data = {
-    "id": "P001",
+    
     "image": "path/to/wound_image.jpg",
     "therapy": "T1",
     "therapy_session": 1
