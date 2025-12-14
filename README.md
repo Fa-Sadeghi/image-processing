@@ -1,408 +1,339 @@
-# 🏥 سیستم تحلیل زخم - Wound Analysis System
+# 🏥 سیستم پیشرفته تحلیل زخم
 
-سیستم هوش مصنوعی برای سگمنتیشن و اندازه‌گیری مساحت زخم با استفاده از یادگیری عمیق.
+[![Python](https://img.shields.io/badge/Python-3.8+-blue.svg)](https://www.python.org/)
+[![PyTorch](https://img.shields.io/badge/PyTorch-2.0+-red.svg)](https://pytorch.org/)
+[![TensorFlow](https://img.shields.io/badge/TensorFlow-2.0+-orange.svg)](https://tensorflow.org/)
+[![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-![Python](https://img.shields.io/badge/python-3.8+-blue.svg)
-![PyTorch](https://img.shields.io/badge/PyTorch-2.0+-red.svg)
-![TensorFlow](https://img.shields.io/badge/TensorFlow-2.13+-orange.svg)
+سیستم جامع تحلیل زخم مبتنی بر هوش مصنوعی که از یادگیری عمیق برای تشخیص خودکار زخم، سگمنتیشن بافت‌ها و اندازه‌گیری مساحت با فیلترینگ پیشرفته چند مرحله‌ای استفاده می‌کند.
 
----
+## ✨ ویژگی‌ها
 
-## 🌟 قابلیت‌ها
-
-- ✅ **تشخیص باینری زخم** - تشخیص وجود زخم با MobileNetV2
-- 📐 **تشخیص مربع مرجع** - ترکیب YOLO-OBB و Computer Vision
-- 🧠 **سگمنتیشن چندکلاسه** - U-Net++ Ensemble برای:
+### 🎯 قابلیت‌های اصلی
+- **تشخیص باینری زخم**: تشخیص خودکار وجود زخم در تصاویر
+- **تشخیص مربع مرجع**: تشخیص مبتنی بر YOLO برای کالیبراسیون مساحت (۱۰۰ میلی‌متر مربع)
+- **سگمنتیشن چند بافتی**: 
   - بافت گرانولاسیون (زخم)
-  - Slough
+  - اسلاف (Slough)
   - نکروز (Necrosis)
-  - استخوان برهنه (Exposed bone)
-- 📊 **پیگیری تاریخچه بیمار** - ذخیره پیشرفت درمان
-- 📈 **نمودارهای پیشرفت** - نمایش خودکار روند درمان
-- 🎯 **پارامترهای بهینه‌شده** - تنظیم شده با Optuna (IoU: 0.5990)
+  - استخوان برهنه
+- **تشخیص پوست**: سگمنتیشن پیشرفته پوست برای زمینه‌سازی
 
----
+### 🔍 سیستم فیلترینگ پیشرفته
+1. **فیلتر عمق**: تخمین عمق مبتنی بر MiDaS برای حذف اجسام دور
+2. **فیلتر نزدیکی**: فیلترینگ تطبیقی مبتنی بر فاصله از نواحی پوست
+3. **فیلتر یکدستی**: تحلیل بافت برای رد کردن سطوح یکدست (فقط زخم)
 
-## 📁 ساختار پروژه
+### 📊 مدیریت درمان
+- ردیابی مبتنی بر جلسه (Session)
+- ثبت خودکار تاریخچه (JSON)
+- نمایش بصری پیشرفت با نمودار
+- تحلیل زمانی در طول جلسات
 
-```
-wound-analysis/
-├── wound_analysis.py      # 🏥 کد اصلی سیستم (با کامنت‌های فارسی)
-├── main.py                # 🧪 فایل تست
-├── test_input.json        # 📄 نمونه ورودی
-├── requirements.txt       # 📦 وابستگی‌ها
-├── README.md              # 📚 این فایل
-├── .gitignore             # 🚫 فایل‌های ignore
-└── models/                # 🧠 مدل‌ها (باید جداگانه دانلود شوند)
-    └── .gitkeep
-```
+### 🎨 نمایش بصری
+- پوشش‌های رنگی بافت‌ها
+- هایلایت مربع مرجع
+- پنل‌های اطلاعاتی جزئی
+- نمایش آمار فیلترها
 
----
+## 🚀 شروع سریع
 
-## 📋 پیش‌نیازها
-
-- **Python**: 3.8 یا بالاتر
-- **GPU**: توصیه می‌شود (CUDA)
-- **مدل‌ها**: باید جداگانه دانلود شوند
-
----
-
-## 🚀 نصب و راه‌اندازی
-
-### مرحله 1: دانلود پروژه
-
+### پیش‌نیازها
 ```bash
-# کلون کردن یا دانلود ZIP
-git clone https://github.com/YOUR_USERNAME/wound-analysis.git
-cd wound-analysis
+Python 3.8 به بالا
+GPU با قابلیت CUDA (پیشنهادی)
 ```
 
-### مرحله 2: نصب وابستگی‌ها
-
+### نصب
 ```bash
+# کلون کردن مخزن
+git clone https://github.com/yourusername/wound-analysis-system.git
+cd wound-analysis-system
+
+# نصب وابستگی‌ها
 pip install -r requirements.txt
 ```
 
-### مرحله 3: دانلود مدل‌ها
+### مدل‌های مورد نیاز
 
-**⚠️ مدل‌ها در این مخزن نیستند (حجم ~500MB)**
-
-پوشه `models/` را بسازید و این فایل‌ها را قرار دهید:
-
-| فایل | حجم | توضیح |
-|------|------|-------|
-| `model_weights_final.weights.h5` | ~100MB | تشخیص باینری زخم |
-| `square_detector_yolo_obb.pt` | ~100MB | تشخیص مربع مرجع |
-| `wound_detector_final.pth` | ~100MB | سگمنتیشن زخم |
-| `necrosis_slough_detector_final.pth` | ~100MB | سگمنتیشن نکروز/Slough |
-| `bone_detector_final.pth` | ~100MB | سگمنتیشن استخوان |
-
-**📥 لینک دانلود**: [اینجا لینک Google Drive خود را قرار دهید]
-
-**مسیر نهایی:**
+مدل‌های پیش‌آموزش‌دیده زیر را در پوشه `models/` قرار دهید:
 ```
 models/
-├── model_weights_final.weights.h5
-├── square_detector_yolo_obb.pt
-├── wound_detector_final.pth
-├── necrosis_slough_detector_final.pth
-└── bone_detector_final.pth
+├── model_weights_final.weights.h5          # کلاسیفایر باینری
+├── square_detector_yolo_obb.pt             # تشخیص مربع YOLO
+├── SKIN.pth                                # سگمنتیشن پوست
+├── wound_model_finetuned.pth               # سگمنتیشن زخم
+├── necrosis_slough_model_finetuned.pth    # سگمنتیشن نکروز/اسلاف
+└── bone_model_finetuned.pth                # سگمنتیشن استخوان
 ```
-
-### مرحله 4: تست
-
-```bash
-python main.py
-```
-
----
 
 ## 💻 نحوه استفاده
 
-### روش 1: استفاده از فایل JSON
+### مثال ساده
+```python
+from wound_analysis import analyze_wound
+import json
 
-**ایجاد `test_input.json`:**
+# ساخت JSON ورودی
+input_data = {
+    "id": "P001",
+    "image": "path/to/wound_image.jpg",
+    "therapy": "T1",
+    "therapy_session": 1
+}
 
+# تحلیل زخم
+result = analyze_wound(json.dumps(input_data))
+
+# بررسی نتیجه
+if result['code'] == 200:
+    print(f"مساحت کل زخم: {result['areas']['total_wound_area_mm2']} mm²")
+    print(f"مسیر تصویر خروجی: {result['output_image_path']}")
+else:
+    print(f"خطا: {result['error_message']}")
+```
+
+### فرمت JSON ورودی
 ```json
 {
   "id": "P001",
-  "image": "/مسیر/مطلق/به/تصویر/زخم.jpg",
+  "image": "path/to/image.jpg",
   "therapy": "T1",
   "therapy_session": 1
 }
 ```
 
-**اجرا:**
+**فیلدها:**
+- `id`: شناسه بیمار/مورد (اختیاری)
+- `image`: مسیر تصویر زخم (الزامی)
+- `therapy`: شناسه درمان (الزامی)
+- `therapy_session`: شماره جلسه (اختیاری، برای ردیابی فعال می‌شود)
 
-```bash
-python main.py
-```
+### فرمت خروجی
 
-### روش 2: استفاده در کد Python
-
-```python
-from wound_analysis import analyze_wound
-import json
-
-# روش 1: با فایل JSON
-result = analyze_wound("test_input.json")
-
-# روش 2: با رشته JSON
-data = {
-    "id": "P001",
-    "image": "/path/to/image.jpg",
-    "therapy": "T1",
-    "therapy_session": 1
-}
-result = analyze_wound(json.dumps(data))
-
-# بررسی نتیجه
-if result['code'] == 200:
-    print(f"✅ موفق!")
-    print(f"مساحت کل: {result['areas']['total_wound_area_mm2']} mm²")
-    print(f"تصویر خروجی: {result['output_image_path']}")
-else:
-    print(f"❌ خطا: {result['error_message']}")
-```
-
----
-
-## 📊 فرمت ورودی
-
-فایل JSON باید این فیلدها را داشته باشد:
-
-```json
-{
-  "id": "P001",              // شناسه بیمار (رشته)
-  "image": "/path/image.jpg", // مسیر مطلق تصویر
-  "therapy": "T1",           // شناسه درمان (رشته)
-  "therapy_session": 1       // شماره جلسه (عدد صحیح ≥ 1)
-}
-```
-
----
-
-## 📈 فرمت خروجی
-
-### پاسخ موفق (کد 200)
-
+**موفقیت (کد 200):**
 ```json
 {
   "code": 200,
-  "output_image_path": "/مسیر/به/تصویر/نتیجه.png",
-  "description": "...",
+  "output_image_path": "therapies/T1/img_1.png",
+  "description": "تحلیل زخم با موفقیت انجام شد...",
   "areas": {
-    "wound_granulation_mm2": 450.25,
-    "slough_mm2": 120.50,
-    "necrosis_mm2": 80.75,
-    "bone_mm2": 15.00,
-    "total_wound_area_mm2": 666.50
+    "wound_granulation_mm2": 245.67,
+    "slough_mm2": 12.34,
+    "necrosis_mm2": 5.67,
+    "bone_mm2": 0.0,
+    "total_wound_area_mm2": 263.68
   },
   "reference_square": {
-    "area_pixels": 12500,
+    "area_pixels": 1234,
     "area_mm2": 100,
-    "pixels_per_mm2": 125.0
+    "pixels_per_mm2": 12.34
   },
-  "therapy_chart_path": "/مسیر/به/نمودار_درمان.png",
-  "overall_chart_path": "/مسیر/به/نمودار_کلی.png"
+  "filter_stats": {
+    "depth_used": true,
+    "skin_detected": true,
+    "accepted_pixels": 3456,
+    "rejected_depth_pixels": 234,
+    "rejected_proximity_pixels": 123,
+    "rejected_uniform_pixels": 89
+  },
+  "therapy_chart_path": "therapies/T1/chart/therapy_progress.png"
 }
 ```
 
-### پاسخ خطا (کد 400)
-
+**خطا (کد 400):**
 ```json
 {
   "code": 400,
-  "image_path": "/مسیر/به/تصویر.jpg",
-  "error_message": "توضیح خطا"
+  "image_path": "path/to/image.jpg",
+  "error_message": "این تصویر حاوی زخم نیست."
 }
 ```
 
----
+## ⚙️ تنظیمات
 
-## 📂 ساختار خروجی
-
-```
-wound_analysis_output/
-├── patients/              # تصاویر بیماران
-│   └── P001/
-│       ├── T1/
-│       │   ├── session_1_20241208_143022.png
-│       │   └── session_2_20241208_150530.png
-│       └── T2/
-│           └── session_1_20241208_160845.png
-├── charts/                # نمودارهای پیشرفت
-│   ├── P001_T1_progress.png
-│   ├── P001_T2_progress.png
-│   └── P001_overall_progress.png
-└── history/               # تاریخچه JSON
-    └── P001_history.json
-```
-
----
-
-## 🔧 تنظیمات
-
-تنظیمات در کلاس `Config` در فایل `wound_analysis.py`:
-
-### مسیر مدل‌ها
-
+کلاس `Config` را در کد ویرایش کنید:
 ```python
-MODELS_DIR = BASE_DIR / "models"
-BINARY_MODEL_PATH = str(MODELS_DIR / "model_weights_final.weights.h5")
-# ...
+class Config:
+    # اندازه مربع مرجع
+    REFERENCE_SQUARE_MM2 = 100
+    
+    # تنظیمات الگوریتم
+    ALGORITHM = {
+        'use_depth_filter': True,        # فعال/غیرفعال فیلتر عمق
+        'depth_threshold': 0.4,           # آستانه عمق (0-1)
+        'depth_model': 'MiDaS_small',     # مدل تخمین عمق
+        
+        'max_distance_to_skin': 50,       # حداکثر فاصله از پوست (پیکسل)
+        'adaptive_distance': True,        # فاصله تطبیقی
+        
+        'check_uniformity': True,         # بررسی یکدستی
+        'min_color_std': 15,              # حداقل انحراف معیار رنگ
+        'min_edge_density': 0.05,         # حداقل تراکم لبه
+        'min_entropy': 3.0,               # حداقل آنتروپی
+    }
+    
+    # آستانه‌های سگمنتیشن
+    THRESHOLDS = {
+        'skin': 0.2,
+        'wound': 0.1,
+        'slough': 0.2,
+        'necrosis': 0.3,
+        'bone': 0.4,
+    }
 ```
 
-### آستانه‌های سگمنتیشن
+## 📁 ساختار پروژه
+```
+wound-analysis-system/
+├── wound_analysis.py           # کد اصلی
+├── models/                     # مدل‌های پیش‌آموزش دیده
+│   ├── model_weights_final.weights.h5
+│   ├── square_detector_yolo_obb.pt
+│   ├── SKIN.pth
+│   ├── wound_model_finetuned.pth
+│   ├── necrosis_slough_model_finetuned.pth
+│   └── bone_model_finetuned.pth
+├── therapies/                  # پوشه خروجی
+│   └── T1/
+│       ├── img_1.png
+│       ├── img_2.png
+│       ├── history.json
+│       └── chart/
+│           └── therapy_progress.png
+├── requirements.txt
+└── README.md
+```
 
+## 🔬 روند تحلیل
+
+1. **تشخیص باینری**: بررسی وجود زخم در تصویر
+2. **تشخیص مربع مرجع**: یافتن و کالیبره کردن مقیاس
+3. **تخمین عمق**: محاسبه نقشه عمق با MiDaS
+4. **تشخیص پوست**: سگمنتیشن نواحی پوست
+5. **سگمنتیشن بافت**: تشخیص انواع بافت‌ها
+6. **فیلترینگ چند مرحله‌ای**:
+   - فیلتر اندازه (حذف کامپوننت‌های کوچک)
+   - فیلتر عمق (حذف اجسام دور)
+   - فیلتر نزدیکی (حذف نواحی دور از پوست)
+   - فیلتر یکدستی (حذف سطوح یکدست)
+7. **محاسبه مساحت**: اندازه‌گیری دقیق بافت‌ها
+8. **تولید تصویر**: رسم نتایج و ذخیره
+
+## 📊 مدیریت جلسات درمانی
+
+### با جلسه (Session-based)
 ```python
-# Sliding Window
-SW_WOUND_THRESHOLD = 0.45
-SW_SLOUGH_THRESHOLD = 0.45
-SW_NECROSIS_THRESHOLD = 0.2
-SW_BONE_THRESHOLD = 0.5
+# جلسه اول
+result1 = analyze_wound(json.dumps({
+    "image": "img1.jpg",
+    "therapy": "T1",
+    "therapy_session": 1
+}))
 
-# Full Image
-FULL_WOUND_THRESHOLD = 0.45
-# ...
+# جلسه دوم
+result2 = analyze_wound(json.dumps({
+    "image": "img2.jpg",
+    "therapy": "T1",
+    "therapy_session": 2
+}))
+
+# نمودار پیشرفت خودکار ایجاد می‌شود
 ```
 
-### پارامترهای Sliding Window
-
+### بدون جلسه (One-time analysis)
 ```python
-WINDOW_SIZE = 320
-OVERLAP = 96
-MIN_WINDOW_SIZE = 256
+result = analyze_wound(json.dumps({
+    "image": "img.jpg",
+    "therapy": "T1"
+}))
+# history.json بروزرسانی نمی‌شود
+# نمودار ایجاد نمی‌شود
 ```
 
----
+## 🎨 رنگ‌بندی بافت‌ها
 
-## 🏆 عملکرد مدل
+| بافت | رنگ | کد BGR |
+|------|-----|---------|
+| زخم/گرانولاسیون | 🟢 سبز | (0, 255, 0) |
+| اسلاف | 🟡 زرد | (0, 255, 255) |
+| نکروز | 🟣 بنفش | (128, 0, 128) |
+| استخوان | ⚪ سفید | (255, 255, 255) |
+| مربع مرجع | 🔵 آبی | (255, 0, 0) |
+| رد شده (نزدیکی) | 🔴 قرمز | (0, 0, 255) |
+| رد شده (عمق) | ⚫ خاکستری | (128, 128, 128) |
+| رد شده (یکدستی) | 🟠 نارنجی | (0, 165, 255) |
 
-| جزء | معماری | عملکرد |
-|-----|---------|---------|
-| تشخیص باینری | MobileNetV2 | دقت بالا |
-| تشخیص مربع | YOLO-OBB + CV | قوی و دقیق |
-| سگمنتیشن | U-Net++ Ensemble | **IoU: 0.5990** (بهینه‌شده با Optuna) |
+## 📈 نمودار پیشرفت
 
-### کلاس‌های سگمنتیشن
+سیستم به صورت خودکار نمودار پیشرفت درمان را برای هر therapy با حداقل 2 جلسه ایجاد می‌کند:
 
-- **کلاس 0**: پس‌زمینه
-- **کلاس 1**: بافت گرانولاسیون (زخم)
-- **کلاس 2**: Slough
-- **کلاس 3**: نکروز
-- **کلاس 4**: استخوان برهنه
+- نمودار مساحت زخم در طول زمان
+- نمودار اسلاف در طول زمان
+- نمودار نکروز در طول زمان
+- نمودار استخوان در طول زمان
+- نمایش درصد تغییرات
 
----
-
-## 📊 نمودارها
-
-سیستم به صورت خودکار تولید می‌کند:
-
-### 1. نمودار درمان خاص
-- ایجاد می‌شود وقتی ≥2 جلسه برای یک درمان وجود داشته باشد
-- پیگیری مساحت زخم، slough، نکروز و استخوان در طول زمان
-- نمایش درصد تغییر
-
-### 2. نمودار پیشرفت کلی
-- ایجاد می‌شود وقتی بیمار چند درمان داشته باشد
-- مقایسه مساحت کل زخم در تمام درمان‌ها
-- رنگ‌بندی بر اساس نوع درمان
-
----
-
-## 🛠️ رفع مشکلات
-
-### مدل‌ها یافت نشدند
-
-```
-Error: [Errno 2] No such file or directory: '.../models/model_weights_final.weights.h5'
+## 🛠️ وابستگی‌ها
+```txt
+opencv-python>=4.8.0
+numpy>=1.24.0
+torch>=2.0.0
+torchvision>=0.15.0
+tensorflow>=2.13.0
+segmentation-models-pytorch>=0.3.3
+ultralytics>=8.0.0
+matplotlib>=3.7.0
 ```
 
-**راه‌حل**: مدل‌ها را دانلود و در پوشه `models/` قرار دهید.
+## ⚠️ نکات مهم
 
-### کمبود حافظه GPU
+1. **مربع مرجع**: برای اندازه‌گیری دقیق، حتماً مربع 100 میلی‌متر مربع در تصویر قرار دهید
+2. **کیفیت تصویر**: تصاویر با وضوح بالا نتایج بهتری دارند
+3. **نور**: نور یکنواخت برای نتایج بهتر ضروری است
+4. **GPU**: برای سرعت بالاتر از GPU استفاده کنید
 
-```
-RuntimeError: CUDA out of memory
-```
+## 🔧 عیب‌یابی
 
-**راه‌حل:**
-- استفاده از تصاویر کوچک‌تر
-- کاهش `WINDOW_SIZE` در تنظیمات
-- استفاده از CPU: `DEVICE = torch.device('cpu')`
+### مشکل: "No wound detected"
+- کیفیت تصویر را بررسی کنید
+- نور را اصلاح کنید
+- آستانه تشخیص را در کد تنظیم کنید
 
-### تصویر یافت نشد
+### مشکل: "Reference square not found"
+- مربع مرجع را واضح‌تر قرار دهید
+- کنتراست تصویر را افزایش دهید
+- از مربع مشکی روی پس‌زمینه سفید استفاده کنید
 
-```
-Error: Image file not found at path: /path/to/image.jpg
-```
+### مشکل: نتایج سگمنتیشن ضعیف
+- آستانه‌های `THRESHOLDS` را تنظیم کنید
+- پارامترهای فیلتر را تنظیم کنید
 
-**راه‌حل**: مطمئن شوید مسیر مطلق است و فایل وجود دارد.
+## 📝 لایسنس
 
----
+این پروژه تحت لایسنس MIT منتشر شده است - فایل [LICENSE](LICENSE) را برای جزئیات بیشتر ببینید.
 
-## 🌐 آپلود به GitHub
+## 👥 مشارکت
 
-### مراحل سریع:
+مشارکت‌ها خوش‌آمد هستند! لطفاً:
 
-```bash
-# 1. شروع Git
-git init
+1. پروژه را Fork کنید
+2. برنچ feature خود را بسازید (`git checkout -b feature/AmazingFeature`)
+3. تغییرات را commit کنید (`git commit -m 'Add some AmazingFeature'`)
+4. به برنچ Push کنید (`git push origin feature/AmazingFeature`)
+5. Pull Request باز کنید
 
-# 2. اضافه کردن فایل‌ها
-git add .
+## 📧 تماس
 
-# 3. اولین commit
-git commit -m "Initial commit: Wound Analysis System"
+برای سوالات و پشتیبانی، لطفاً Issue باز کنید.
 
-# 4. اضافه کردن remote
-git remote add origin https://github.com/YOUR_USERNAME/wound-analysis.git
+## 🙏 قدردانی
 
-# 5. Push
-git branch -M main
-git push -u origin main
-```
-
-**⚠️ نکته:** مدل‌ها در `.gitignore` هستند و آپلود نمی‌شوند (حجم زیاد).
-
----
-
-## 📄 مجوز
-
-[نوع مجوز خود را اینجا مشخص کنید - مثلاً MIT]
+- [Intel MiDaS](https://github.com/isl-org/MiDaS) - برای تخمین عمق
+- [Ultralytics YOLO](https://github.com/ultralytics/ultralytics) - برای تشخیص مربع
+- [Segmentation Models PyTorch](https://github.com/qubvel/segmentation_models.pytorch) - برای سگمنتیشن
 
 ---
 
-## 👨‍💻 نویسنده
-
-[نام شما]
-- GitHub: [@your-username](https://github.com/your-username)
-- ایمیل: your.email@example.com
-
----
-
-## 🙏 تشکرات
-
-- **Segmentation Models PyTorch** (smp) - Pavel Yakubovskiy
-- **Ultralytics YOLO** - تیم Ultralytics
-- **TensorFlow/Keras** - Google
-- **PyTorch** - Meta AI
-
----
-
-## 📝 استناد
-
-اگر از این سیستم در تحقیقات خود استفاده می‌کنید:
-
-```bibtex
-@software{wound_analysis_system,
-  author = {نام شما},
-  title = {سیستم تحلیل زخم},
-  year = {2024},
-  url = {https://github.com/your-username/wound-analysis}
-}
-```
-
----
-
-## 🔮 بهبودهای آینده
-
-- [ ] پشتیبانی از پردازش دسته‌ای (Batch)
-- [ ] API وب (REST)
-- [ ] رابط کاربری وب
-- [ ] پشتیبانی از ویدیو
-- [ ] چندزبانه بودن
-- [ ] خروجی DICOM
-
----
-
-## 📞 پشتیبانی
-
-برای مشکلات، سوالات یا مشارکت:
-- باز کردن Issue در GitHub
-- تماس: your.email@example.com
-
----
-
-**ساخته شده با ❤️ برای بهبود مراقبت از زخم**
+**نسخه:** 3.0.0  
+**آخرین بروزرسانی:** دسامبر 2024
